@@ -1,0 +1,204 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电商公告设计助手</title>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: ''Source Han Sans'', ''Noto Sans SC'', -apple-system, BlinkMacSystemFont, ''Segoe UI'', sans-serif; background: #f0f2f5; min-height: 100vh; color: #333; }
+.topbar { height: 48px; background: #fff; display: flex; align-items: center; padding: 0 24px; border-bottom: 1px solid #e8e8e8; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.topbar-title { font-size: 14px; font-weight: 600; color: #F05A28; letter-spacing: 1px; }
+.template-tabs { display: flex; gap: 8px; }
+.template-tabs-wrap { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e8e8e8; }
+.template-tab { padding: 5px 14px; background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 13px; color: #666; cursor: pointer; transition: all 0.15s; }
+.template-tab.active { background: #F05A28; color: #fff; border-color: #F05A28; }
+.template-tab:hover:not(.active) { background: #eee; }
+.topbar-actions { margin-left: auto; }
+.export-btn { padding: 6px 16px; background: #F05A28; color: #fff; border: none; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; transition: opacity 0.2s; font-family: inherit; }
+.export-btn:hover { opacity: 0.85; }
+.export-btn:active { opacity: 0.7; }
+.export-btn.loading { opacity: 0.6; pointer-events: none; }
+.main { display: flex; height: calc(100vh - 48px); }
+.editor { width: 360px; min-width: 360px; background: #fff; border-right: 1px solid #e8e8e8; overflow-y: auto; padding: 20px; }
+.section-label { font-size: 12px; font-weight: 600; color: #F05A28; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.section-label .dot { width: 4px; height: 14px; border-radius: 2px; background: #F05A28; }
+.field-group { margin-bottom: 18px; }
+.field-group label { display: block; font-size: 13px; font-weight: 500; color: #555; margin-bottom: 6px; }
+.field-group input[type="text"] { width: 100%; background: #fafafa; border: 1px solid #e0e0e0; border-radius: 6px; padding: 10px 12px; font-size: 14px; color: #333; font-family: inherit; transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
+.field-group input[type="text"]:focus { border-color: #F05A28; box-shadow: 0 0 0 2px rgba(240,90,40,0.1); background: #fff; }
+.field-group textarea { width: 100%; background: #fafafa; border: 1px solid #e0e0e0; border-radius: 6px; padding: 10px 12px; font-size: 14px; color: #333; font-family: inherit; resize: vertical; min-height: 80px; line-height: 1.5; transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
+.field-group textarea:focus { border-color: #F05A28; box-shadow: 0 0 0 2px rgba(240,90,40,0.1); background: #fff; }
+.highlight-row { display: flex; gap: 8px; align-items: center; }
+.icon-upload-btn { width: 28px; height: 28px; border: 1px dashed #e0e0e0; border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #fafafa; transition: all 0.2s; flex-shrink: 0; position: relative; overflow: hidden; }
+.icon-upload-btn:hover { border-color: #F05A28; background: rgba(240,90,40,0.04); }
+.icon-upload-btn.has-icon:hover { border-color: #F05A28; }
+.icon-upload-btn.has-icon:hover img { opacity: 0.3; }
+.icon-upload-btn.has-icon::after { content: "?"; position: absolute; font-size: 14px; color: #F05A28; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.icon-upload-btn.has-icon:hover::after { opacity: 1; }
+.icon-upload-btn.has-icon { border-style: solid; border-color: #e0e0e0; background: #fff; }
+.icon-upload-btn img { width: 28px; height: 28px; object-fit: contain; }
+.icon-upload-btn .upload-placeholder { font-size: 18px; color: #bbb; }
+.icon-upload-btn input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.subtitle-icon-preview { width: 28px; height: 28px; object-fit: contain; display: none; }
+.subtitle-icon-preview.visible { display: block; }
+.subtitle-row { display: flex; gap: 8px; align-items: center; }
+.subtitle-row input { flex: 1; }
+.divider { height: 1px; background: #f0f0f0; margin: 20px 0; }
+.preview-area { flex: 1; display: flex; justify-content: center; align-items: center; background: #f0f2f5; position: relative; overflow: auto; }
+.preview-bg { display: flex; justify-content: center; align-items: center; padding: 40px; }
+.card { width: 600px; height: 400px; background-image: url('https://image-resource.mastergo.com/124864096322340/143905325060276/73efd99d4ce24e144ad4026d6f104f21.png'); background-size: cover; background-position: center; border-radius: 8px; position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.1); flex-shrink: 0; }
+.horn-icon { position: absolute; top: 8px; left: 366px; width: 219px; height: 113px; background-image: url('https://image-resource.mastergo.com/124864096322340/143905325060276/ae2607f8719a529dcae1d296760e2825.png'); background-size: contain; background-repeat: no-repeat; }
+.title-section { position: absolute; top: 21px; left: 36px; z-index: 10; }
+.main-title { font-size: 36px; font-weight: 700; line-height: 52px; }
+.title-highlight { color: #F05A28; }
+.title-normal { color: rgba(0,0,0,0.9); }
+.sub-title { position: absolute; top: 78px; left: 36px; font-size: 22px; font-weight: 700; color: rgba(0,0,0,0.9); z-index: 10; display: flex; align-items: center; gap: 4px; }
+.rules-section { position: absolute; top: 125px; left: 36px; width: 528px; z-index: 10; }
+.rule-card { background: #FFFFFF; border-radius: 12px; margin-bottom: 10px; display: flex; align-items: center; }
+.rule-text { font-size: 18px; font-weight: 500; }
+.rule-dot { color: #F05A28; }
+.rule-highlight { color: #F05A28; }
+.rule-normal { color: rgba(0,0,0,0.9); }
+.action-btn { position: absolute; bottom: 53px; right: 36px; width: 160px; height: 40px; background: #F05A28; border-radius: 8px; display: flex; justify-content: center; align-items: center; z-index: 10; }
+.btn-text { font-size: 16px; font-weight: 400; color: rgba(255,255,255,0.9); line-height: 24px; }
+.footer-tip { font-size: 12px; font-weight: 400; color: rgba(0,0,0,0.7); line-height: 16px; position: absolute; bottom: 21px; left: 36px; z-index: 10; }
+.font-size-control { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.font-size-control label { font-size: 13px; font-weight: 500; color: #555; white-space: nowrap; }
+.font-size-control input[type=range] { flex: 1; accent-color: #F05A28; }
+.font-size-control .font-size-value { font-size: 12px; color: #F05A28; min-width: 36px; text-align: center; }
+.body-list { display: flex; flex-direction: column; gap: 10px; }
+.body-item { display: flex; flex-direction: column; gap: 4px; background: #fafafa; border: 1px solid #eee; border-radius: 8px; padding: 10px; }
+.body-row { display: flex; align-items: center; gap: 6px; }
+.body-row input { flex: 1; }
+.body-item input[type="text"] { width: 100%; background: #fff; border: 1px solid #e0e0e0; border-radius: 4px; padding: 7px 10px; font-size: 13px; color: #333; font-family: inherit; transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
+.body-item input[type="text"]:focus { border-color: #F05A28; box-shadow: 0 0 0 2px rgba(240,90,40,0.1); }
+.body-kw-row { display: flex; align-items: center; gap: 6px; }
+.body-kw-label { font-size: 11px; color: #F05A28; flex-shrink: 0; white-space: nowrap; }
+.body-kw-row input { flex: 1; }
+.body-remove { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: none; border: 1px solid #e0e0e0; border-radius: 4px; color: #bbb; font-size: 14px; cursor: pointer; flex-shrink: 0; transition: all 0.15s; }
+.body-remove:hover { color: #e74c3c; border-color: #e74c3c; }
+.add-body-btn { width: 100%; padding: 8px; background: rgba(240,90,40,0.04); border: 1px dashed rgba(240,90,40,0.3); border-radius: 6px; color: #F05A28; font-size: 13px; cursor: pointer; margin-top: 4px; transition: background 0.2s; }
+.add-body-btn:hover { background: rgba(240,90,40,0.08); }
+.toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 20px; border-radius: 6px; font-size: 13px; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.card2-deco { position: absolute; top: 8px; left: 0; width: 219px; height: 113px; background-image: url('https://image-resource.mastergo.com/124864096322340/143905325060276/8b521884da7f4d21ea92fd0c56b23a9f.png'); background-size: contain; background-repeat: no-repeat; z-index: 5; }
+.card2-title-wrap { position: absolute; top: 32px; left: 0; right: 0; text-align: center; z-index: 10; }
+.card2-title { font-size: 38px; font-weight: 700; }
+.card2-panel { position: absolute; top: 111px; left: 36px; width: 528px; background: rgba(255,255,255,0.8); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; z-index: 10; height: 245px; overflow: hidden; }
+.card2-body { font-size: 18px; line-height: 28px; color: rgba(0,0,0,0.9); white-space: pre-wrap; }
+.card2-btn-wrap { display: flex; justify-content: center; position: absolute; bottom: 20px; left: 0; right: 0; }
+.card2-btn { width: 132px; height: 40px; background: #EA572E; border-radius: 8px; display: flex; justify-content: center; align-items: center; }
+.card2-helper { font-size: 14px; line-height: 14px; color: #707070; margin-top: 8px; }
+.card2-btn .btn-text { font-size: 16px; font-weight: 400; color: rgba(255,255,255,0.9); }
+</style>
+</head>
+<body>
+<div class="topbar">
+<span class="topbar-title">电商公告设计助手</span>
+<div class="topbar-actions">
+<button class="export-btn" id="exportBtn" onclick="exportImage()">导出图片</button>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="main">
+<div class="editor">
+<div class="template-tabs-wrap">
+<div class="template-tabs">
+<button class="template-tab active" id="tab1" onclick="switchTemplate(1)">模板一</button>
+<button class="template-tab" id="tab2" onclick="switchTemplate(2)">模板二</button>
+</div>
+</div>
+<div id="editor1">
+<div class="section-label"><span class="dot"></span>标题设置</div>
+<div class="field-group"><label>标题</label><div class="highlight-row"><input type="text" id="titleInput" value="1688商家请注意！" oninput="renderPreview()"></div></div>
+<div class="field-group"><div class="body-kw-row"><span class="body-kw-label">高亮</span><input type="text" id="titleHighlight" value="1688" oninput="renderPreview()" placeholder="如：1688 / 拼多多 / 抖店"></div></div>
+<div class="field-group"><label>副标题</label><div class="subtitle-row"><div class="icon-upload-btn" id="subtitleIconBtn" title="上传图标 (28x28px)"><span class="upload-placeholder">+</span><input type="file" id="subtitleIconFile" accept="image/*" onchange="handleSubtitleIcon(this)"></div><input type="text" id="subtitleInput" value="抖音8月即将升级【发货规则】" oninput="renderPreview()"></div></div>
+<div class="divider"></div>
+<div class="section-label"><span class="dot"></span>正文内容（最多6行）</div>
+<div class="font-size-control"><label>字号</label><input type="range" id="bodyFontSize1" min="12" max="28" value="18" oninput="updateFontSize1()"><span class="font-size-value" id="fontSizeLabel1">18px</span></div>
+<div class="field-group">
+<div class="body-list" id="bodyList">
+<div class="body-item">
+<div class="body-row"><input type="text" class="body-input" value="发货揽收标准将变化" oninput="renderPreview()"><button class="body-remove" onclick="removeBody(this)">x</button></div>
+<div class="body-kw-row"><span class="body-kw-label">高亮</span><input type="text" class="body-kw" value="发货 揽收" oninput="renderPreview()" placeholder="空格分隔关键词"></div>
+</div>
+<div class="body-item">
+<div class="body-row"><input type="text" class="body-input" value="商家发货超时定义变化" oninput="renderPreview()"><button class="body-remove" onclick="removeBody(this)">x</button></div>
+<div class="body-kw-row"><span class="body-kw-label">高亮</span><input type="text" class="body-kw" value="超时" oninput="renderPreview()" placeholder="空格分隔关键词"></div>
+</div>
+<div class="body-item">
+<div class="body-row"><input type="text" class="body-input" value="商家发货时间认定变化" oninput="renderPreview()"><button class="body-remove" onclick="removeBody(this)">x</button></div>
+<div class="body-kw-row"><span class="body-kw-label">高亮</span><input type="text" class="body-kw" value="认定" oninput="renderPreview()" placeholder="空格分隔关键词"></div>
+</div>
+</div>
+<button class="add-body-btn" onclick="addBody()">+ 添加一行</button>
+</div>
+<div class="divider"></div>
+<div class="section-label"><span class="dot"></span>按钮设置</div>
+<div class="field-group"><label>按钮文案</label><input type="text" id="btnTextInput1" value="查看详情" oninput="renderPreview()" placeholder="输入按钮文字"></div>
+<div class="divider"></div>
+<div class="section-label"><span class="dot"></span>底部提示</div>
+<div class="field-group"><label>提示文字</label><input type="text" id="footerInput1" value="已按揽收时间考核商家，提高发货速度及物流质量，可促进分销商品获取更多下游流量！" oninput="renderPreview()"></div>
+</div>
+<div id="editor2" style="display:none">
+<div class="section-label"><span class="dot"></span>标题设置</div>
+<div class="field-group"><label>标题</label><div class="highlight-row"><input type="text" id="titleInput2" value="淘工厂商家公告" oninput="renderPreview2()"></div></div>
+<div class="field-group"><div class="body-kw-row"><span class="body-kw-label">高亮</span><input type="text" id="titleHighlight2" value="淘工厂" oninput="renderPreview2()" placeholder="如：淘工厂 / 淘宝天猫"></div></div>
+<div class="divider"></div>
+<div class="section-label"><span class="dot"></span>正文内容</div>
+<div class="font-size-control"><label>字号</label><input type="range" id="bodyFontSize2" min="12" max="28" value="18" oninput="updateFontSize2()"><span class="font-size-value" id="fontSizeLabel2">18px</span></div>
+<div class="field-group"><label>正文段落</label><textarea id="bodyText2" oninput="renderPreview2()">商品管理平台近期将治理虚假发货行为（即：发货回传单号后24小时无物流揽收记录)，如果违规消费者投诉将会赔付货值的5%，严重违规平台将会主动介入处理。</textarea></div>
+<div class="field-group"><div class="body-kw-row"><span class="body-kw-label">高亮</span><input type="text" id="bodyKw2" value="虚假发货行为 赔付货值 主动介入" oninput="renderPreview2()" placeholder="空格分隔关键词"></div></div>
+<div class="field-group"><label>辅助文字</label><input type="text" id="helperInput2" value="" oninput="renderPreview2()" placeholder="输入辅助提示文字..."></div>
+<div class="divider"></div>
+<div class="section-label"><span class="dot"></span>按钮设置</div>
+<div class="field-group"><label>按钮文案</label><input type="text" id="btnTextInput2" value="查看详情" oninput="renderPreview2()" placeholder="输入按钮文字"></div>
+</div>
+</div>
+<div class="preview-area">
+<div class="preview-bg" id="previewBg1">
+<div class="card" id="previewCard1">
+<div class="horn-icon"></div>
+<div class="title-section"><h1 class="main-title" id="previewTitle1"><span class="title-highlight">1688</span><span class="title-normal">商家请注意！</span></h1></div>
+<div class="sub-title" id="previewSubtitle1"><img class="subtitle-icon-preview" id="previewSubtitleIcon1" src="" alt=""><span id="previewSubtitleText1">抖音8月即将升级【发货规则】</span></div>
+<div class="rules-section" id="previewRules1"></div>
+<div class="action-btn"><span class="btn-text" id="previewBtn1">查看详情</span></div>
+<div class="footer-tip" id="previewFooter1">已按揽收时间考核商家，提高发货速度及物流质量，可促进分销商品获取更多下游流量！</div>
+</div>
+</div>
+<div class="preview-bg" id="previewBg2" style="display:none">
+<div class="card" id="previewCard2">
+<div class="card2-deco"></div>
+<div class="card2-title-wrap"><h1 class="card2-title" id="previewTitle2"><span class="title-highlight">淘工厂</span><span class="title-normal">商家公告</span></h1></div>
+<div class="card2-panel">
+<div class="card2-body" id="previewBody2"></div>
+<div class="card2-helper" id="previewHelper2"></div>
+<div class="card2-btn-wrap"><div class="card2-btn"><span class="btn-text" id="previewBtn2">查看详情</span></div></div>
+      </div>
+</div>
+</div>
+</div>
+<script>
+var currentTemplate=1,subtitleIconUrl='';
+function switchTemplate(t){currentTemplate=t;document.getElementById('tab1').classList.toggle('active',t===1);document.getElementById('tab2').classList.toggle('active',t===2);document.getElementById('editor1').style.display=t===1?'block':'none';document.getElementById('editor2').style.display=t===2?'block':'none';document.getElementById('previewBg1').style.display=t===1?'flex':'none';document.getElementById('previewBg2').style.display=t===2?'flex':'none';t===1?renderPreview():renderPreview2();}
+function handleSubtitleIcon(i){if(i.files&&i.files[0]){var r=new FileReader();r.onload=function(e){subtitleIconUrl=e.target.result;var b=document.getElementById('subtitleIconBtn');b.innerHTML='<img src="'+subtitleIconUrl+'"><input type="file" id="subtitleIconFile" accept="image/*" onchange="handleSubtitleIcon(this)">';b.classList.add('has-icon');renderPreview();};r.readAsDataURL(i.files[0]);}}
+function updateFontSize1(){document.getElementById('fontSizeLabel1').textContent=document.getElementById('bodyFontSize1').value+'px';renderPreview();}
+function updateFontSize2(){document.getElementById('fontSizeLabel2').textContent=document.getElementById('bodyFontSize2').value+'px';renderPreview2();}
+function highlightText(t,k){if(!k||!k.length)return'<span class="rule-dot">·</span><span class="rule-normal">'+t+'</span>';var h='<span class="rule-dot">·</span>',r=t;for(var i=0;i<k.length;i++){var kw=k[i];if(!kw)continue;var idx=r.indexOf(kw);if(idx>=0){h+='<span class="rule-normal">'+r.substring(0,idx)+'</span><span class="rule-highlight">'+kw+'</span>';r=r.substring(idx+kw.length);}}h+='<span class="rule-normal">'+r+'</span>';return h;}
+function highlightParagraph(t,k){if(!k||!k.length)return'<span style="color:rgba(0,0,0,0.9)">'+t+'</span>';var p=[];for(var i=0;i<k.length;i++){var kw=k[i];if(!kw)continue;var idx=t.indexOf(kw);if(idx>=0)p.push({kw:kw,idx:idx});}p.sort(function(a,b){return a.idx-b.idx;});var h='',l=0;for(var i=0;i<p.length;i++){var pt=p[i];if(pt.idx>=l){h+='<span style="color:rgba(0,0,0,0.9)">'+t.substring(l,pt.idx)+'</span><span style="color:#EA572E">'+pt.kw+'</span>';l=pt.idx+pt.kw.length;}}h+='<span style="color:rgba(0,0,0,0.9)">'+t.substring(l)+'</span>';return h;}
+function getFileName(){var now=new Date();var m=now.getMonth()+1;var d=now.getDate();var h=now.getHours();var min=now.getMinutes();var s=now.getSeconds();return 'announcement'+(m<10?'0'+m:m)+(d<10?'0'+d:d)+(h<10?'0'+h:h)+(min<10?'0'+min:min)+(s<10?'0'+s:s);}
+function renderPreview(){var t=document.getElementById('titleInput').value||'公告标题',h=document.getElementById('titleHighlight').value,th='';if(h&&t.indexOf(h)>=0){var i=t.indexOf(h);if(i>0)th='<span class="title-normal">'+t.substring(0,i)+'</span>';th+='<span class="title-highlight">'+h+'</span><span class="title-normal">'+t.substring(i+h.length)+'</span>';}else{th='<span class="title-normal">'+t+'</span>';}document.getElementById('previewTitle1').innerHTML=th;var si=document.getElementById('previewSubtitleIcon1');if(subtitleIconUrl){si.src=subtitleIconUrl;si.classList.add('visible');}else{si.classList.remove('visible');}var st=document.getElementById('subtitleInput').value||'',tl=document.querySelector('.title-section'),titleLen=t.length;var se=document.getElementById('previewSubtitle1');if(!st&&!subtitleIconUrl){se.style.display='none';if(titleLen<=10){tl.style.top='47px';tl.style.bottom='auto';}else{tl.style.top='auto';tl.style.bottom='280px';}}else{tl.style.top='21px';tl.style.bottom='auto';se.style.display='flex';}document.getElementById('previewSubtitleText1').textContent=st;var bi=document.querySelectorAll('#bodyList .body-item'),fs=document.getElementById('bodyFontSize1').value,fsPx=fs+'px',lhPx=(parseInt(fs)+6)+'px',padV=(parseInt(fs)-8)+'px',rh='';for(var i=0;i<bi.length;i++){var tx=bi[i].querySelector('.body-input').value;if(!tx)continue;var ki=bi[i].querySelector('.body-kw'),kr=ki?ki.value:'',kw=kr?kr.split(/\s+/).filter(function(k){return k;}):[];rh+='<div class="rule-card" style="padding:'+padV+' 12px"><span class="rule-text" style="font-size:'+fsPx+';line-height:'+lhPx+'">'+highlightText(tx,kw)+'</span></div>';};document.getElementById('previewRules1').innerHTML=rh;document.getElementById('previewBtn1').textContent=document.getElementById('btnTextInput1').value||'查看详情';document.getElementById('previewFooter1').textContent=document.getElementById('footerInput1').value||'';}
+function renderPreview2(){var t=document.getElementById('titleInput2').value||'公告标题',h=document.getElementById('titleHighlight2').value,th='';if(h&&t.indexOf(h)>=0){var i=t.indexOf(h);if(i>0)th='<span class="title-normal">'+t.substring(0,i)+'</span>';th+='<span class="title-highlight">'+h+'</span><span class="title-normal">'+t.substring(i+h.length)+'</span>';}else{th='<span class="title-normal">'+t+'</span>';}document.getElementById('previewTitle2').innerHTML=th;var fs=document.getElementById('bodyFontSize2').value,fsPx=fs+'px',lhPx=(parseInt(fs)+6)+'px',bt=document.getElementById('bodyText2').value||'',kr=document.getElementById('bodyKw2').value,kw=kr?kr.split(/\s+/).filter(function(k){return k;}):[];document.getElementById('previewBody2').innerHTML='<div style="font-size:'+fsPx+';line-height:'+lhPx+';white-space:pre-wrap">'+bt.split(/\n/).map(function(l){return highlightParagraph(l,kw);}).join('<br>')+'</div>';document.getElementById('previewHelper2').textContent=document.getElementById('helperInput2').value||'';document.getElementById('previewBtn2').textContent=document.getElementById('btnTextInput2').value||'查看详情';}
+function addBody(){var l=document.getElementById('bodyList');if(l.querySelectorAll('.body-item').length>=6)return;var d=document.createElement('div');d.className='body-item';d.innerHTML='<div class="body-row"><input type="text" class="body-input" placeholder="输入内容..." oninput="renderPreview()"><button class="body-remove" onclick="removeBody(this)">x</button></div><div class="body-kw-row"><span class="body-kw-label">高亮</span><input type="text" class="body-kw" oninput="renderPreview()" placeholder="空格分隔关键词"></div>';l.appendChild(d);d.querySelector('.body-input').focus();}
+function removeBody(b){var l=document.getElementById('bodyList');if(l.querySelectorAll('.body-item').length<=1)return;b.closest('.body-item').remove();renderPreview();}
+function showToast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2000);}
+function toDataUrl(u,cb){if(!u||u==='none'){cb('');return;}var im=new Image();im.crossOrigin='anonymous';im.onload=function(){var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);cb(c.toDataURL('image/png'));};im.onerror=function(){cb('');};im.src=u;}
+function exportImage(){var b=document.getElementById('exportBtn');b.classList.add('loading');b.textContent='导出中...';currentTemplate===1?exportTemplate1(b):exportTemplate2(b);}
+function exportTemplate1(b){var c=document.getElementById('previewCard1'),cs=window.getComputedStyle(c),bu=cs.backgroundImage.replace(/url\(["']?/,'').replace(/["']?\)/,''),hornEl=c.querySelector('.horn-icon'),hs=window.getComputedStyle(hornEl),hu=hs.backgroundImage.replace(/url\(["']?/,'').replace(/["']?\)/,'');toDataUrl(bu,function(bd){toDataUrl(hu,function(hdData){var ob=c.style.backgroundImage,oh=hornEl.style.backgroundImage;if(bd)c.style.backgroundImage='url('+bd+')';if(hdData)hornEl.style.backgroundImage='url('+hdData+')';html2canvas(c,{scale:2,useCORS:true,allowTaint:true,backgroundColor:null,width:600,height:400}).then(function(cv){var fc=document.createElement('canvas');fc.width=600;fc.height=400;fc.getContext('2d').drawImage(cv,0,0,600,400);var lk=document.createElement('a');lk.download=getFileName()+'.png';lk.href=fc.toDataURL('image/png');lk.click();c.style.backgroundImage=ob;hornEl.style.backgroundImage=oh;b.classList.remove('loading');b.textContent='导出图片';showToast('导出成功！');}).catch(function(e){c.style.backgroundImage=ob;hornEl.style.backgroundImage=oh;b.classList.remove('loading');b.textContent='导出图片';showToast('导出失败，请重试');});});});}
+function exportTemplate2(b){var c=document.getElementById('previewCard2'),cs=window.getComputedStyle(c),bu=cs.backgroundImage.replace(/url\(["']?/,'').replace(/["']?\)/,''),decoEl=c.querySelector('.card2-deco'),ds=window.getComputedStyle(decoEl),du=ds.backgroundImage.replace(/url\(["']?/,'').replace(/["']?\)/,'');toDataUrl(bu,function(bd){toDataUrl(du,function(ddData){var ob=c.style.backgroundImage,od=decoEl.style.backgroundImage;if(bd)c.style.backgroundImage='url('+bd+')';if(ddData)decoEl.style.backgroundImage='url('+ddData+')';html2canvas(c,{scale:2,useCORS:true,allowTaint:true,backgroundColor:null,width:600,height:400}).then(function(cv){var fc=document.createElement('canvas');fc.width=600;fc.height=400;fc.getContext('2d').drawImage(cv,0,0,600,400);var lk=document.createElement('a');lk.download=getFileName()+'.png';lk.href=fc.toDataURL('image/png');lk.click();c.style.backgroundImage=ob;decoEl.style.backgroundImage=od;b.classList.remove('loading');b.textContent='导出图片';showToast('导出成功！');}).catch(function(e){c.style.backgroundImage=ob;decoEl.style.backgroundImage=od;b.classList.remove('loading');b.textContent='导出图片';showToast('导出失败，请重试');});});});}
+renderPreview();renderPreview2();
+</script>
+</body>
+</html>
